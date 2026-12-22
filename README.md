@@ -1,55 +1,24 @@
-# fuel-route-spotter
+# Fuel Route API
 
-Fuel-optimal route planner that finds a driving route between two places and chooses cost-effective fuel stops along the way.
+I built this Django API for the Spotter assessment. You give it a start and a finish city in the US, and it plans the drive for you.
 
-## Overview
+It returns the route on a map, the fuel stops I would take, and what the fuel will cost in total. The car can go 500 miles on a tank and does 10 mpg, so the API looks for cheaper stations along the way instead of just stopping anywhere.
 
-Given a start and finish, the service plans the route, looks up fuel stations near the route, and selects stops using a greedy strategy that balances price against detour and remaining range. The full source is provided in `spotter-fuelroute-ready.zip` in this repository — download and unzip it to run the project locally.
+Example I tested: New York, NY to Los Angeles, CA
+- 2,793.9 miles
+- $847.40 total fuel cost
 
-## Example
+## How to run it
 
-New York, NY to Los Angeles, CA:
+pip install -r requirements.txt
+python manage.py load_stations fuel-prices.csv
+python manage.py test
+python manage.py runserver
 
-- Distance: 2793.9 miles
-- Estimated fuel cost: $847.40
+Then open: /api/route/?start=New York, NY&finish=Los Angeles, CA
 
-## How to run
+## Notes
 
-1. Download and unzip `spotter-fuelroute-ready.zip`, then change into the unzipped project directory.
-2. Install dependencies:
+Routing comes from OSRM, so there is only one external call per new route. Station prices come from the CSV file given in the assessment. I matched stations near the route and then picked stops with a simple rule: if a cheaper station is coming up, buy only enough to get there. If not, fill up.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Load the fuel-station data:
-
-   ```bash
-   python manage.py load_stations
-   ```
-
-4. Run the tests:
-
-   ```bash
-   python manage.py test
-   ```
-
-5. Start the development server:
-
-   ```bash
-   python manage.py runserver
-   ```
-
-## API
-
-```http
-GET /api/route/?start=New York, NY&finish=Los Angeles, CA
-```
-
-Returns the planned route, the selected fuel stops, total distance and estimated fuel cost.
-
-## Design
-
-- **OSRM** for road routing between the start and finish.
-- **KD-tree** spatial index for fast lookup of fuel stations near points along the route.
-- **Greedy** fuel-stop selection: at each step, choose the stop that keeps the vehicle within range while minimising fuel cost.
+The map link in the response shows the route and the stops.
